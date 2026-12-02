@@ -4,6 +4,16 @@
 IDs. It has no call site in the active validation path and sets no activation
 slot or consensus parameters.
 
+## Proposed rules
+
+Replace the efficiency curve with linear lottery weight `g(x) = x`, where
+`x` is the lottery capital after the existing capital checks. Keep the
+Nxt-style draw and use that same linear weight for eligibility and ranking.
+Replace the fixed bonus with a bounded inverse function of the count committed
+by the parent branch. The prototype implements the count and payout functions.
+The lottery change is part of the proposal and has no implementation in this
+draft.
+
 ## What this demonstrates
 
 A spending input and an endorsement are both explicit transaction dependencies.
@@ -43,9 +53,17 @@ initial set of counted participants. A branch issuer's activity in the closing
 window is represented by its preceding milestones.
 
 The count already committed by A prices B's bonus. This gives all candidates
-with the same parent the same payout and removes a direct incentive to lower
-the candidate's own count. It can still matter what a winning branch puts
-into the count used one branch later.
+with the same parent the same payout. The count committed by B prices the
+following branch.
+
+An endorsement whose history already reaches the branch through another path
+can be removed without changing the cone or the count, provided the resulting
+transaction still satisfies the existing validity rules. This is desirable
+reference savings. If removing an endorsement drops a distinct chain from the
+cone while preserving shared coverage, the next bonus can rise. This can
+reduce redundant consolidation, but unchanged shared coverage alone does not
+show that the omitted history or the lower participation count is immaterial.
+Evaluate these two cases separately in a replay.
 
 ```text
 bonus_motes(N) = clamp(min_motes, floor(numerator_motes / max(1, N)), max_motes)
@@ -57,9 +75,9 @@ N=128. The upper cap covers a zero parent count. These values are examples.
 With N equal competitors the expected bonus per chain is about bonus(N)/N,
 so an inverse bonus creates approximately an inverse-square per-chain bonus
 between the clamps. The design counts chain IDs, and several may belong to
-one operator. The alternative economic proposal is to keep the Nxt lottery
-with linear capital weights. The prototype implements the separate bonus rule
-and can also be evaluated with other lottery weights.
+one operator. Linear lottery weight removes the extra weight created by the
+efficiency curve for some splits. Its use does not establish that splitting
+has no benefit under other rules, such as the previous winner's sit-out.
 
 ## Decisions before activation
 
@@ -71,5 +89,7 @@ and can also be evaluated with other lottery weights.
   Use the same context in builders, validation, replay and snapshot recovery.
 - Connect the expected bonus in motes to the branch's minted inflation
   check. Choose an activation policy for the first parent count.
+- Apply linear weight to both eligibility and ranking.
 - Measure payload size, attachment time and incentives to omit milestones
-  or add identities before setting the bonus parameters.
+  or add identities before setting the bonus parameters. Compare bytes saved
+  and distinct chains included separately from shared coverage.
