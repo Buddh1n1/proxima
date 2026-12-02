@@ -65,13 +65,14 @@ reduce redundant consolidation, but unchanged shared coverage alone does not
 show that the omitted history or the lower participation count is immaterial.
 Evaluate these two cases separately in a replay.
 
-This gives a sequencer an indirect reason to publish milestones early. Earlier
-publication gives other chains time to include the milestone in their own
-history. If the contribution meets the shared-coverage cutoff and is supported
-by chains holding more than half of the parent's reference weight, omitting
-its last path can cost the branch shared coverage. The timing incentive comes
-from the existing shared-coverage rule. The adaptive bonus makes the trade-off
-visible when a branch builder chooses which distinct chains to consolidate.
+**Resulting incentive to publish milestones on time.** A chain that publishes
+late gives other sequencers little time to include its milestone. Even with a
+valid timestamp, its contribution may miss the support threshold. That can let
+builders omit it without losing shared coverage. With a declining bonus, that
+omission can raise the next branch's payout. Publishing on time gives other chains
+a chance to incorporate and support the milestone, making omission less attractive
+when it would reduce shared coverage. The incentive is to publish early enough
+for other chains to include the contribution.
 
 ```text
 bonus_motes(N) = clamp(min_motes, floor(numerator_motes / max(1, N)), max_motes)
