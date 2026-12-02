@@ -65,6 +65,14 @@ reduce redundant consolidation, but unchanged shared coverage alone does not
 show that the omitted history or the lower participation count is immaterial.
 Evaluate these two cases separately in a replay.
 
+This gives a sequencer an indirect reason to publish milestones early. Earlier
+publication gives other chains time to include the milestone in their own
+history. If the contribution meets the shared-coverage cutoff and is supported
+by chains holding more than half of the parent's reference weight, omitting
+its last path can cost the branch shared coverage. The timing incentive comes
+from the existing shared-coverage rule. The adaptive bonus makes the trade-off
+visible when a branch builder chooses which distinct chains to consolidate.
+
 ```text
 bonus_motes(N) = clamp(min_motes, floor(numerator_motes / max(1, N)), max_motes)
 ```
